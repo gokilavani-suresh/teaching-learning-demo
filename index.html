@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teaching Learning – Teacher Entry Portal (Demo)</title>
+<meta name="claude:search" content="Demo of an IQAC teacher data-entry portal for Teaching Learning. Five tabs: course plan, teaching pedagogy report, e-resources, slow and advanced learners, experiential learning. Looks like a clean ERP form with tabs and tables.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--tx:#1d2433;--mu:#667085;--bd:#d9dde7;--pr:#1f4e9c;--prt:#fff;--ok:#157347;--wr:#b54708;--hd:#eaf0fb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b202b;--tx:#e8ebf2;--mu:#98a2b3;--bd:#2f3647;--pr:#6c9cf0;--prt:#0b1220;--ok:#4cc38a;--wr:#f0a35e;--hd:#232b3b}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--pr);color:var(--prt);padding:14px 18px}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;font-size:12px;opacity:.85}
+nav{display:flex;gap:4px;overflow-x:auto;padding:10px 14px 0;background:var(--bg);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--bd)}
+nav button{border:1px solid var(--bd);border-bottom:none;background:var(--hd);color:var(--tx);padding:9px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;font-size:13px}
+nav button.on{background:var(--card);color:var(--pr);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 4px}h3{font-size:14px;margin:14px 0 8px;color:var(--pr)}
+.sub{color:var(--mu);font-size:12px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:90px;resize:vertical}
+button.b{background:var(--pr);color:var(--prt);border:0;padding:9px 16px;border-radius:6px;cursor:pointer;font:inherit;font-weight:600}
+button.s{background:transparent;color:var(--pr);border:1px solid var(--pr)}
+button.x{background:none;border:0;color:var(--wr);cursor:pointer;font-size:16px}
+.wrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--hd);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pill{display:inline-block;background:var(--hd);border-radius:12px;padding:2px 9px;font-size:12px}
+.hint{font-size:12px;color:var(--mu)}.ok{color:var(--ok)}.wr{color:var(--wr)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:9;max-width:90%}
+.empty{color:var(--mu);text-align:center;padding:14px}
+</style>
+</head>
+<body>
+<header><h1>Teaching Learning – Teacher Entry Portal</h1><p>IQAC · Academic Year 2026–2027 · Demo with sample data (nothing is sent anywhere)</p></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="toast"></div>
+<script>
+const TABS=["1 · Course Plan","2 · Teaching Pedagogy","3 · E-Resources","4 · Differential Learners","5 · Experiential Learning"];
+const M={"1 · Participatory":"Interactive Lecture|Quiz / Gamified Quiz|Flipped Classroom|Think-Pair-Share|Panel Discussion|Debate|Student Seminar|One-Minute Presentation|Jigsaw Learning|Book Review Presentation|Peer Teaching|Guided Library Work|Technical Presentation|Poster Presentation|Group Discussion",
+"2 · Problem Solving":"Case Analysis|Problem-Based Learning|Content Analysis|Budget Analysis|Financial Statement Analysis|Subject Related Exercises|Use of Worksheet / Workbook|Debugging|Troubleshooting|Circuit Design|Program Writing & Execution|Market Research|Brainstorming|Cause & Effect Analysis|Predictive Analytics|Root Cause Analysis",
+"3 · Experiential":"Exhibition|Industry / Field Visit|Internship|Mock Stock|Workshop|Publication|Role Play / Skit|Book / Article Review|Media Production|Model Making|Social Survey|Model Simulation|Scenario Mapping|Website / App Development|Social Campaign|Project-Based Learning",
+"4 · Digital / ICT":"LMS Activity|Virtual Labs|Digital Storytelling|E-Portfolio Development|Gamification|Podcast Creation|Video-Based Learning|Digital Content Creation|Collaborative Online Learning|Cloud-Based Learning Activities|Interactive Polling Tools|Digital Case Studies",
+"5 · Research, Innovation & Entrepreneurship":"Research Projects|Innovation Challenge|Prototype Development|Startup Pitching|Research Colloquium|Product Development Activity|Innovation Lab Activity|Industry Problem-Solving Projects|Hackathons|Design thinking|Incubation projects|Business plan presentation|Research Paper / Poster Presentation|Mini Project"};
+const catOf=m=>{for(const k in M)if(M[k].split("|").includes(m))return k;return""};
+const S={tab:0,h:{fac:"Dr. Sample Teacher",dept:"Commerce",cls:"III Sem B.Com A",code:"COM301",title:"Cost Accounting",hrs:"4",sem:"Odd"},
+plan:[{week:"1",unit:"I",chap:"Introduction to Cost Accounting",topics:"Meaning of cost, objectives and advantages of cost accounting",ped:"Interactive Lecture",skill:"Concept Mapping",clo:"CLO1, CLO2"}],
+books:["Jain & Narang – Cost Accounting"],links:["https://example.com/a","https://example.com/b"],
+asm:["Quiz (MCQ/ objective questions)","Case study","Project","Assignment","Seminar presentation","Videos/ documentaries","Field visit","Any other"].map(n=>({n,u:"",f:"No"})),
+ped:[{date:"2026-09-07",method:"Think-Pair-Share",cat:"1 · Participatory",type:"Promotion of Employability"}],
+rep:{obj:"",det:"",out:"",fb:"",ben:"",files:[]},parts:[],
+res:[{kind:"Video",teacher:"Dr Annie Stephen",dept:"Professional Accounting and Finance",mod:"Introduction to Income Tax Act 2025",plat:"YouTube",date:"2026-01-02",link:"https://www.youtube.com/watch?v=DxyVykkz8yk"}],
+slow:[{cls:"III Sem B.Com Investment Banking",code:"",course:"",measure:"Remedial Class",from:"2026-10-25",to:"2026-10-30",ben:"10"}],
+adv:[{cls:"V Sem B.Com Strategic Finance",code:"",course:"",measure:"Conference Presentations",from:"2026-11-02",to:"2026-11-05",ben:"10"}],
+exp:[{roll:"24BC001",name:"Sample Student",kind:"Internship",org:"ABC Finance, Bengaluru",start:"2026-06-01",end:"2026-06-30",proof:"https://drive.google.com/…"}]};
+try{const v=localStorage.getItem("tlp-demo");if(v)Object.assign(S,JSON.parse(v))}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem("tlp-demo",JSON.stringify(S))}catch(e){}}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3200)}
+const opts=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("");
+const methodOpts=v=>`<option value="">Select method…</option>`+Object.entries(M).map(([k,l])=>`<optgroup label="${esc(k)}">${l.split("|").map(m=>`<option${m===v?" selected":""}>${esc(m)}</option>`).join("")}</optgroup>`).join("");
+const F=(id,lbl,type="text",extra="")=>`<div><label for="${id}">${lbl}</label>${type==="ta"?`<textarea id="${id}" ${extra}></textarea>`:type==="sel"?`<select id="${id}" ${extra}></select>`:`<input id="${id}" type="${type}" ${extra}>`}</div>`;
+const val=id=>($("#"+id)||{}).value||"";
+function hdrForm(){const h=S.h;return `<div class="card"><div class="g">
+<div><label>Name of the faculty</label><input data-h="fac" value="${esc(h.fac)}"></div>
+<div><label>Department</label><input data-h="dept" value="${esc(h.dept)}"></div>
+<div><label>Class &amp; Section</label><input data-h="cls" value="${esc(h.cls)}"></div>
+<div><label>Course code</label><input data-h="code" value="${esc(h.code)}"></div>
+<div><label>Course title</label><input data-h="title" value="${esc(h.title)}"></div>
+<div><label>Semester</label><select data-h="sem">${opts(["Odd","Even"],h.sem)}</select></div></div></div>`}
+function table(cols,rows,key,fmt={}){if(!rows.length)return `<div class="empty">No entries yet.</div>`;
+return `<div class="wrap"><table><tr><th>#</th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td>${cols.map(c=>`<td>${fmt[c[0]]?fmt[c[0]](r[c[0]]):esc(r[c[0]])}</td>`).join("")}<td><button class="x" title="Delete" data-del="${key}:${i}">✕</button></td></tr>`).join("")}</table></div>`}
+const link=v=>v?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.length>34?v.slice(0,34)+"…":v)}</a>`:"";
+
+/* ---------- tabs ---------- */
+function t1(){const wk=S.plan.map(r=>r.ped);let rep=wk.some((p,i)=>i&&p&&p===wk[i-1]);
+return hdrForm()+`<div class="card"><h2>Weekly course plan</h2><p class="sub">Select one TL method per topic; avoid repeating the same method back-to-back. Skill activity: 6–8 weeks.</p>
+<div class="g">${F("p_week","Week")}${F("p_unit","Unit No.")}${F("p_chap","Title of the chapter")}${F("p_top","Topics to be covered")}
+<div><label>Teaching pedagogy</label><select id="p_ped">${methodOpts("")}</select></div>${F("p_skill","Skill development activity")}${F("p_clo","Learning outcome (CLO nos.)","text",'placeholder="CLO1, CLO2"')}</div>
+<div class="row"><button class="b" data-act="addPlan">+ Add week</button><span class="hint">Sample row shown below is editable/removable.</span></div>
+${rep?`<p class="wr">⚠ Same TL method used in consecutive weeks. Please vary.</p>`:""}
+${table([["week","Week"],["unit","Unit"],["chap","Chapter"],["topics","Topics"],["ped","Pedagogy"],["skill","Skill activity"],["clo","CLO"]],S.plan,"plan")}</div>
+<div class="card"><h2>Textbooks &amp; E-content</h2>
+<h3>Prescribed textbooks (max 2) <span class="pill">${S.books.length}/2</span></h3>
+<div class="row"><input id="bk" placeholder="Title, author, edition" style="flex:1"><button class="b s" data-act="addBook">Add</button></div>
+${S.books.map((b,i)=>`<div class="row">• ${esc(b)} <button class="x" data-del="books:${i}">✕</button></div>`).join("")}
+<h3>Prescribed e-content links (min 3) <span class="pill ${S.links.length>=3?"ok":"wr"}">${S.links.length}/3 minimum</span></h3>
+<div class="row"><input id="lk" type="url" placeholder="https://…" style="flex:1"><button class="b s" data-act="addLink">Add</button></div>
+${S.links.map((b,i)=>`<div class="row">• ${link(b)} <button class="x" data-del="links:${i}">✕</button></div>`).join("")}</div>
+<div class="card"><h2>Assessment method</h2><div class="wrap"><table><tr><th>Type of assessment</th><th>Unit number</th><th>Part of formative assessment?</th></tr>
+${S.asm.map((a,i)=>`<tr><td>${esc(a.n)}</td><td><input data-as="${i}:u" value="${esc(a.u)}" placeholder="e.g. I, III"></td><td><select data-as="${i}:f">${opts(["No","Yes"],a.f)}</select></td></tr>`).join("")}</table></div>
+<div class="row"><button class="b" data-act="submit">Sign &amp; submit course plan</button></div></div>`}
+
+function t2(){const r=S.rep,w=r.det.trim()?r.det.trim().split(/\s+/).length:0,okw=w>=100&&w<=150;
+return hdrForm()+`<div class="card"><h2>Report on student-centric teaching learning methods</h2><p class="sub">One entry per activity conducted. Category is filled in automatically from the method.</p>
+<div class="g"><div><label>No. of beneficiaries</label><input data-r="ben" type="number" min="0" value="${esc(r.ben)}"></div>
+${F("e_date","Date","date")}<div><label>Method adopted</label><select id="e_m">${methodOpts("")}</select></div>
+<div><label>Category</label><input id="e_cat" readonly placeholder="auto"></div>
+<div><label>Type</label><select id="e_type">${opts(["Skill Development","Promotion of Employability","Entrepreneurship Skills"],"")}</select></div></div>
+<div class="row"><button class="b" data-act="addPed">+ Add method</button></div>
+${table([["date","Date"],["method","Method adopted"],["cat","Category"],["type","Type"]],S.ped,"ped")}
+<h3>Narrative</h3><div class="g">
+<div><label>Objective of the activity</label><textarea data-r="obj">${esc(r.obj)}</textarea></div>
+<div><label>Learning outcome</label><textarea data-r="out">${esc(r.out)}</textarea></div>
+<div><label>Feedback</label><textarea data-r="fb">${esc(r.fb)}</textarea></div></div>
+<label style="margin-top:10px">Activity details (100–150 words) — <span id="wc" class="${okw?"ok":"wr"}">${w} words</span></label><textarea data-r="det" style="min-height:130px">${esc(r.det)}</textarea>
+<h3>Evidence of teaching method adopted</h3><input type="file" id="ev" multiple accept="image/*,.pdf,.ppt,.pptx,.doc,.docx"><p class="hint">Photos (geotagged), PPT, worksheets, LMS screenshots. Demo stores file names only.</p>
+<div id="evl">${r.files.map(f=>`<span class="pill">${esc(f)}</span> `).join("")}</div>
+<h3>List of participants / quiz results</h3><div class="g">${F("q_roll","Roll no.")}${F("q_name","Name")}${F("q_sc","Total score (optional)","number")}</div>
+<div class="row"><button class="b s" data-act="addPart">+ Add participant</button><span class="hint">Real portal: bulk import from the class list.</span></div>
+${table([["roll","Roll no."],["name","Name"],["sc","Score"]],S.parts,"parts")}
+<div class="row"><button class="b" data-act="submit">Submit report</button></div></div>`}
+
+function t3(){return `<div class="card"><h2>E-resources (videos &amp; materials)</h2><p class="sub">Record e-content created by the teacher.</p>
+<div class="g"><div><label>Type</label><select id="r_kind">${opts(["Video","Material"],"")}</select></div>${F("r_teacher","Name of the teacher","text",`value="${esc(S.h.fac)}"`)}${F("r_dept","Department","text",`value="${esc(S.h.dept)}"`)}${F("r_mod","Name of the module developed")}
+<div><label>Platform</label><select id="r_plat">${opts(["YouTube","Blog Spot","Educaplay","Quiz","Scribd","Google Sites","LMS","Other"],"")}</select></div>${F("r_date","Date of launching","date")}${F("r_link","Platform link","url",'placeholder="https://…"')}</div>
+<div class="row"><button class="b" data-act="addRes">+ Add e-content</button></div>
+<h3>Videos <span class="pill">${S.res.filter(r=>r.kind==="Video").length}</span></h3>${table(rc,S.res.filter(r=>r.kind==="Video"),"res",{link})}
+<h3>Materials <span class="pill">${S.res.filter(r=>r.kind==="Material").length}</span></h3>${table(rc,S.res.filter(r=>r.kind==="Material"),"res",{link})}</div>`}
+const rc=[["teacher","Teacher"],["dept","Department"],["mod","Module"],["plat","Platform"],["date","Launched"],["link","Link"]];
+
+const SL=["Remedial Class","Student counselling","Peer teaching","One to One mentoring","Doubt Clearing Sessions","Practice Worksheets"],AD=["Conference Presentations","Entrepreneurship Activities","Industry Based Projects","Leadership and Mentoring Roles"];
+function t4(){const blk=(k,title,ms)=>`<div class="card"><h2>${title}</h2><div class="g">${F(k+"_cls","Class","text",`value="${esc(S.h.cls)}"`)}${F(k+"_code","Course code","text",`value="${esc(S.h.code)}"`)}${F(k+"_course","Name of the course","text",`value="${esc(S.h.title)}"`)}
+<div><label>Measure undertaken</label><select id="${k}_measure">${opts(ms,"")}</select></div>${F(k+"_from","From","date")}${F(k+"_to","To","date")}${F(k+"_ben","No. of beneficiaries","number",'min="0"')}</div>
+<h3>Proof of activity</h3><div class="g"><div><label for="${k}_pt">Type of proof</label><select id="${k}_pt" data-pfo="${k}"><option value="">Select proof…</option>${["Geotag photos","Attendance sheet","Certificate copy","Social media links","Others"].map(p=>`<option>${p}</option>`).join("")}</select></div><div><label for="${k}_file">Attach proof (photo / PDF / document)</label><input id="${k}_file" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"></div></div><div id="${k}_othw" style="display:none;margin-top:8px"><label for="${k}_oth">Specify other proof</label><input id="${k}_oth" placeholder="e.g. feedback forms, test scores"></div><div style="margin-top:8px"><label for="${k}_plink">Proof link (optional; use for social media posts or a Drive folder)</label><input id="${k}_plink" type="url" placeholder="https://drive.google.com/…"></div>
+<div class="row"><button class="b" data-act="add:${k}">+ Add measure</button></div>
+${table([["cls","Class"],["code","Code"],["course","Course"],["measure","Measure"],["from","From"],["to","To"],["ben","Beneficiaries"],["proof","Proof type"],["files","Attached files"],["plink","Proof link"]],S[k],k,{plink:link})}</div>`;
+return blk("slow","Slow learners",SL)+blk("adv","Advanced learners",AD)+`<p class="hint">These entries feed the department-level consolidated reports. Attach 3–5 best proofs per class.</p>`}
+
+function t5(){return `<div class="card"><h2>Experiential learning – student-wise entry</h2><p class="sub">Use roll number and name exactly as in the student list of the academic year. The real portal can load the class list.</p>
+<div class="g">${F("x_roll","Roll number")}${F("x_name","Student name")}
+<div><label>Category</label><select id="x_kind">${opts(["Industrial / Field visit","Internship","Field work","Field based project","Project / Dissertation"],"")}</select></div>
+${F("x_org","Place / organisation (with city)")}${F("x_start","Start date","date")}${F("x_end","End date","date")}${F("x_proof","Proof link (Drive, named with register no.)","url",'placeholder="https://drive.google.com/…"')}</div>
+<div class="row"><button class="b" data-act="addExp">+ Add entry</button></div>
+${table([["roll","Roll no."],["name","Student"],["kind","Category"],["org","Place / organisation"],["start","Start"],["end","End"],["proof","Proof"]],S.exp,"exp",{proof:link})}</div>`}
+
+function render(){$("#nav").innerHTML=TABS.map((t,i)=>`<button class="${i===S.tab?"on":""}" data-tab="${i}">${t}</button>`).join("");
+$("#main").innerHTML=[t1,t2,t3,t4,t5][S.tab]();save()}
+
+/* ---------- events ---------- */
+const need=(ids)=>{for(const[i,n]of ids)if(!val(i).trim()){toast("Please fill: "+n);return false}return true};
+const A={
+addPlan(){if(!need([["p_week","Week"],["p_chap","Chapter"],["p_ped","Teaching pedagogy"]]))return;S.plan.push({week:val("p_week"),unit:val("p_unit"),chap:val("p_chap"),topics:val("p_top"),ped:val("p_ped"),skill:val("p_skill"),clo:val("p_clo")});render()},
+addBook(){if(S.books.length>=2)return toast("Maximum two textbooks");if(val("bk").trim()){S.books.push(val("bk"));render()}},
+addLink(){if(val("lk").trim()){S.links.push(val("lk"));render()}},
+addPed(){if(!need([["e_date","Date"],["e_m","Method"]]))return;S.ped.push({date:val("e_date"),method:val("e_m"),cat:catOf(val("e_m")),type:val("e_type")});render()},
+addPart(){if(!need([["q_roll","Roll no."],["q_name","Name"]]))return;S.parts.push({roll:val("q_roll"),name:val("q_name"),sc:val("q_sc")});render()},
+addRes(){if(!need([["r_mod","Module name"],["r_link","Link"]]))return;S.res.push({kind:val("r_kind"),teacher:val("r_teacher"),dept:val("r_dept"),mod:val("r_mod"),plat:val("r_plat"),date:val("r_date"),link:val("r_link")});render()},
+addExp(){if(!need([["x_roll","Roll number"],["x_name","Student name"]]))return;S.exp.push({roll:val("x_roll"),name:val("x_name"),kind:val("x_kind"),org:val("x_org"),start:val("x_start"),end:val("x_end"),proof:val("x_proof")});render()},
+submit(){const m=[];if(S.tab===0){if(S.links.length<3)m.push("add at least 3 e-content links");if(!S.books.length)m.push("add a textbook");if(!S.plan.length)m.push("add the weekly plan")}
+else{const w=S.rep.det.trim().split(/\s+/).filter(Boolean).length;if(w<100||w>150)m.push("activity details must be 100–150 words (now "+w+")");if(!S.ped.length)m.push("add a method")}
+m.length?toast("Cannot submit: "+m.join("; ")):toast("✓ Submitted (demo). IQAC can now view this entry.")}};
+["slow","adv"].forEach(k=>A["add:"+k]=()=>{if(!need([[k+"_cls","Class"],[k+"_measure","Measure"]]))return;const pt=val(k+"_pt");if(!pt)return toast("Select the type of proof");const oth=val(k+"_oth").trim();if(pt==="Others"&&!oth)return toast("Please specify the other proof");const fl=[...$("#"+k+"_file").files].map(f=>f.name),pl=val(k+"_plink").trim();if(!fl.length&&!pl)return toast("Attach a proof file or give a proof link");S[k].push({cls:val(k+"_cls"),code:val(k+"_code"),course:val(k+"_course"),measure:val(k+"_measure"),from:val(k+"_from"),to:val(k+"_to"),ben:val(k+"_ben"),proof:pt==="Others"?"Others: "+oth:pt,files:fl.join(", "),plink:pl});render()});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-act],[data-del]");if(!t)return;
+if(t.dataset.tab){S.tab=+t.dataset.tab;render();window.scrollTo(0,0)}
+else if(t.dataset.act)A[t.dataset.act]();
+else{const[k,i]=t.dataset.del.split(":");S[k].splice(+i,1);render()}});
+document.addEventListener("input",e=>{const t=e.target;
+if(t.dataset.h)S.h[t.dataset.h]=t.value;
+if(t.dataset.r){S.rep[t.dataset.r]=t.value;if(t.dataset.r==="det"){const w=t.value.trim()?t.value.trim().split(/\s+/).length:0,s=$("#wc");s.textContent=w+" words";s.className=w>=100&&w<=150?"ok":"wr"}}
+if(t.dataset.as){const[i,f]=t.dataset.as.split(":");S.asm[i][f]=t.value}
+save()});
+document.addEventListener("change",e=>{const t=e.target;
+if(t.id==="e_m")$("#e_cat").value=catOf(t.value);
+if(t.dataset.pfo){$("#"+t.dataset.pfo+"_othw").style.display=t.value==="Others"?"block":"none"}
+if(t.id==="ev"){S.rep.files=[...t.files].map(f=>f.name);$("#evl").innerHTML=S.rep.files.map(f=>`<span class="pill">${esc(f)}</span> `).join("");save()}
+if(t.dataset.h==="sem"||t.dataset.h==="cls")save()});
+render();
+</script>
+</body>
+</html>
